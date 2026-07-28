@@ -2,6 +2,39 @@
 local lspconfig = require('lspconfig')
 local lsp_capabilities = require('cmp_nvim_lsp').default_capabilities()
 
+local basedpyright_type_checking_mode = "standard"
+
+vim.lsp.config("basedpyright", {
+    settings = {
+        basedpyright = {
+            analysis = {
+                typeCheckingMode = basedpyright_type_checking_mode,
+            },
+        },
+    },
+})
+
+vim.api.nvim_create_user_command("BasedPyrightToggleTypeChecking", function()
+    basedpyright_type_checking_mode = basedpyright_type_checking_mode == "standard" and "off" or "standard"
+
+    for _, client in ipairs(vim.lsp.get_clients({ name = "basedpyright" })) do
+        client.settings = vim.tbl_deep_extend("force", client.settings or {}, {
+            basedpyright = {
+                analysis = {
+                    typeCheckingMode = basedpyright_type_checking_mode,
+                },
+            },
+        })
+        client:notify("workspace/didChangeConfiguration", { settings = client.settings })
+    end
+
+    vim.notify("basedpyright type checking: " .. basedpyright_type_checking_mode)
+end, { desc = "Toggle basedpyright type checking between standard and off" })
+
+vim.keymap.set("n", "<leader>dui", "<cmd>BasedPyrightToggleTypeChecking<cr>", {
+    desc = "Toggle basedpyright type checking",
+})
+
 -- LSP keybindings on attach
 local on_attach = function(client, bufnr)
     local opts = { buffer = bufnr, remap = false }
@@ -125,13 +158,6 @@ require("mason-lspconfig").setup({
             })
         end,
     },
-})
-vim.lsp.config("basedpyright", {
-  settings = {
-    basedpyright = {
-      typeCheckingMode = "off",
-    },
-  },
 })
 local cmp = require('cmp')
 local cmp_select = { behavior = cmp.SelectBehavior.Select }
