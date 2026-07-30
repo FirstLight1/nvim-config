@@ -1,5 +1,4 @@
--- Get lspconfig and cmp_nvim_lsp first
-local lspconfig = require('lspconfig')
+-- Add completion support to every LSP client.
 local lsp_capabilities = require('cmp_nvim_lsp').default_capabilities()
 
 local basedpyright_type_checking_mode = "standard"
@@ -137,28 +136,23 @@ local on_attach = function(client, bufnr)
     vim.keymap.set("n", "<leader>vws", function() vim.lsp.buf.workspace_symbol() end, opts)
     vim.keymap.set("n", "<leader>vd", function() vim.diagnostic.open_float() end, opts)
     vim.keymap.set("n", "[d", function() vim.diagnostic.goto_next() end, opts)
-    vim.keymap.set("n", "]d", function() vim.diagnostic.goto_prev() end, opts)
+    vim.keymap.set("n", "", function() vim.diagnostic.goto_prev() end, opts)
     vim.keymap.set("n", "<leader>vca", function() vim.lsp.buf.code_action() end, opts)
     vim.keymap.set("n", "<leader>vrr", function() vim.lsp.buf.references() end, opts)
     vim.keymap.set("n", "<leader>vrn", function() vim.lsp.buf.rename() end, opts)
     vim.keymap.set("i", "<c-h>", function() vim.lsp.buf.signature_help() end, opts)
 end
 
--- Setup Mason first
-require("mason").setup()
+vim.lsp.config("*", {
+    on_attach = on_attach,
+    capabilities = lsp_capabilities,
+})
 
--- Setup mason-lspconfig with handlers
+require("mason").setup()
 require("mason-lspconfig").setup({
     ensure_installed = {},
-    handlers = {
-        function(server_name)
-            lspconfig[server_name].setup({
-                on_attach = on_attach,
-                capabilities = lsp_capabilities,
-            })
-        end,
-    },
 })
+
 local cmp = require('cmp')
 local cmp_select = { behavior = cmp.SelectBehavior.Select }
 
